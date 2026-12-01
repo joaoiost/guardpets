@@ -31,7 +31,10 @@ app.use(cors({
     },
     credentials: true,
 }));
-app.use(helmet());
+// CSP desligada: o padrão do Helmet (script-src 'self') bloqueia os scripts
+// de CDN (AOS, SweetAlert, IMask, Leaflet, Supabase) e os onclick inline,
+// e a página ficava toda preta. Os demais cabeçalhos do Helmet continuam.
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
 app.set('trust proxy', true); // necessário pra req.ip refletir o IP real atrás do proxy da Vercel
 
