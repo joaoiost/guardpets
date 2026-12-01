@@ -1,6 +1,7 @@
 const express = require('express');
 const path    = require('path');
 const cors    = require('cors');
+const helmet  = require('helmet');
 const jwt     = require('jsonwebtoken');
 
 const db              = require('./db/pool');           // [SINGLETON]
@@ -30,6 +31,7 @@ app.use(cors({
     },
     credentials: true,
 }));
+app.use(helmet());
 app.use(express.json());
 app.set('trust proxy', true); // necessário pra req.ip refletir o IP real atrás do proxy da Vercel
 
