@@ -54,4 +54,15 @@ module.exports = {
         const { rowCount } = await db.query('DELETE FROM animais WHERE id=$1', [id]);
         return rowCount > 0;
     },
+        async listarNaoAdotados() {
+        const { rows } = await db.query(`
+            SELECT * FROM animais
+            WHERE id NOT IN (
+                SELECT id_animal FROM adocoes
+                WHERE status = 'aprovada'
+            )
+            ORDER BY created_at DESC
+        `);
+        return rows;
+    },
 };
