@@ -307,7 +307,7 @@ app.post('/denuncia', limitarPorIp(30, 60 * 60 * 1000), async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/ocorrencias', autenticar, async (req, res) => {
+app.get('/ocorrencias', autenticar, exigirAdmin, async (req, res) => {
     if (!checarBanco(res)) return;
     try {
         const r = await db.query('SELECT * FROM ocorrencias ORDER BY criado_em DESC');
@@ -331,7 +331,7 @@ app.get('/ocorrencias/protocolo/:protocolo', async (req, res) => {
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.put('/ocorrencias/:id/status', autenticar, async (req, res) => {
+app.put('/ocorrencias/:id/status', autenticar, exigirAdmin, async (req, res) => {
     if (!checarBanco(res)) return;
     try {
         const r = await db.query(
