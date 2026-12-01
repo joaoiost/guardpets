@@ -21,12 +21,27 @@ module.exports = {
         }
 
         const protocolo = gerarProtocolo();
-        const adocao = await repo.criar({ protocolo, idAnimal, idUsuario, nomeAdotante, telefone, residencia, motivacao });
 
-        // Enquanto a solicitação está pendente, o animal sai da vitrine de "disponível"
-        await animaisRepo.atualizar(idAnimal, { ...animal, status: 'em_processo' });
-
-        return adocao;
+        const client = await require('../db/pool').connect();
+        try {
+            await client.query('BEGIN');
+            const { rows } = await client.query(
+                `INSERT INTO adocoes (protocolo, id_animal, id_usuario, nome_adotante, telefone, residencia, motivacao)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+                [protocolo, idAnimal, idUsuario, nomeAdotante, telefone, residencia, motivacao]
+            );
+            await client.query(
+                `UPDATE animais SET status=$1 WHERE id=$2`,
+                ['em_processo', idAnimal]
+            );
+            await client.query('COMMIT');
+            return rows[0];
+        } catch (e) {
+            await client.query('ROLLBACK');
+            throw e;
+        } finally {
+            client.release();
+        }
     },
 
     listarPara(usuario, paginacao) {
