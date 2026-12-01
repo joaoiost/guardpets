@@ -351,9 +351,12 @@ pages.forEach(p => {
     app.get(`/${p}`, (_req, res) => res.sendFile(path.join(__dirname, `${p}.html`)));
 });
 
-app.get('*', (_req, res) =>
-    res.sendFile(path.join(__dirname, 'index.html'))
-);
+// Fallback: qualquer GET não atendido acima devolve a home.
+// (app.get('*') quebra no Express 5 — este formato funciona no 4 e no 5)
+app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
 
 module.exports = app;
 if (!process.env.VERCEL) {
